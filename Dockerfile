@@ -9,8 +9,8 @@ ARG HOST_TIMEZONE=Asia/Shanghai
 
 # 配置环境变量
 ENV TZ=${HOST_TIMEZONE} \
-NODE_ENV=production \
-PORT=8080
+  NODE_ENV=production \
+  PORT=8080
 
 # 配置工作目录
 WORKDIR /wwwroot
@@ -18,14 +18,23 @@ WORKDIR /wwwroot
 # 复制工作目录
 COPY packages/wwwroot/ .
 
-# 配置时区并输出 Node 版本
+# 配置时区、安装 pnpm 并统一清理
 RUN apk add --no-cache bash tzdata \
-&& cp /usr/share/zoneinfo/${TZ} /etc/localtime \
-&& echo "${TZ}" > /etc/timezone \
-&& echo "Node: $(node -v)"
+  && cp /usr/share/zoneinfo/${TZ} /etc/localtime \
+  && echo "${TZ}" > /etc/timezone \
+  && echo "Node: $(node -v)" \
+  && npm install -g pnpm --allow-scripts=pnpm \
+  && echo "pnpm: $(pnpm -v)" \
+  && pnpm store prune \
+  && npm cache clean --force \
+  && rm -rf \
+    /tmp/* \
+    /var/tmp/* \
+    /root/.cache \
+    /root/.bash_history
 
 # 配置默认端口
 EXPOSE ${PORT}
 
 # 配置运行命令
-CMD ["npm", "start"]
+CMD ["pnpm", "start"]
