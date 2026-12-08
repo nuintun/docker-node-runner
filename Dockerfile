@@ -26,6 +26,7 @@ RUN apk add --no-cache bash tzdata \
   && npm install -g pnpm --allow-scripts=pnpm \
   && echo "pnpm: $(pnpm -v)" \
   && pnpm config set store-dir /wwwroot/.pnpm-store \
+  && pnpm config set --global verify-deps-before-run false \
   && npm cache clean --force \
   && pnpm store prune \
   && rm -rf \
